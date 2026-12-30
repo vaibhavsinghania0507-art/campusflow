@@ -33,3 +33,8 @@ class Registration(Base):
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"))
     status: Mapped[str] = mapped_column(String(20), default="registered")
     registered_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+class SavedEvent(Base):
+    __tablename__ = "saved_events"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), primary_key=True)
