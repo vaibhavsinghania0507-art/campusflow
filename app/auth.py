@@ -1,3 +1,6 @@
+import os
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import select
@@ -5,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.schemas import UserCreate, UserOut
+from app.schemas import InviteCode, UserCreate, UserOut
 from app.security import create_token, hash_password, read_token, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -44,4 +47,19 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.post("/become-organizer", response_model=UserOut)
+def become_organizer(
+    data: InviteCode,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    real_code = os.environ.get("ORGANIZER_CODE", "")
+    if not real_code or not secrets.compare_digest(data.code.encode(), real_code.encode()):
+        raise HTTPException(status_code=403, detail="Wrong invite code")
+    user.role = "organizer"
+    db.commit()
+    db.refresh(user)
     return user
