@@ -8,6 +8,7 @@
 - Wrote most of the code in `security.py`, `events.py`, `registrations.py` and the tests
 - Explained errors and reviewed my code
 - Drafted the base of this file, the README and DESIGN.md
+
 **What I did**
 
 - Wrote most of the columns in the `events`, `registrations` and `saved_events` tables
