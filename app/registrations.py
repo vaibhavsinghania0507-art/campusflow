@@ -44,7 +44,8 @@ def register(event_id: int, user: User = Depends(get_current_user), db: Session 
     if old is not None and old.status == "registered":
         raise HTTPException(status_code=409, detail="You are already registered")
 
-    # YOUR PART 4: raise a 409 if count_registered(db, event_id) has reached event.capacity
+    if count_registered(db, event_id) >= event.capacity:
+        raise HTTPException(status_code=409, detail="This event is full")
 
     if old is not None:  # they cancelled before and are coming back
         old.status = "registered"
