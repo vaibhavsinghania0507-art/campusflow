@@ -53,7 +53,7 @@ It is one application because the parts depend on each other: registering has to
 3. **Cancelled events aren't deleted.** Say 30 people registered and the event just disappears. Some of them would still show up. So it stays in their list, marked as cancelled, and the registrations are kept too.
 4. **You get a 404 for another club's event, not a 403.** A 403 basically says "this exists, but it's not yours", and that gives away a draft the other club hasn't published yet.
 5. **The event is locked while someone registers.** There can be a situation where two or more students can click on the last seat at the same moment. Without the lock, both requests see one free seat and both get in. With it, the second one waits its turn and finds the event full. I have a test where eight students go for one seat. It does mean registrations for the same event go through one at a time.
-6. **You can't register for two events that overlap.**A participant can't be in two places at once, and they'd be holding a seat that someone else could use. The error tells the person which event it clashes with. It also blocks someone who only wants to go to half of each, and I'm okay with that for now.
+6. **You can't register for two events that overlap.** A participant can't be in two places at once, and they'd be holding a seat that someone else could use. The error tells the person which event it clashes with. It also blocks someone who only wants to go to half of each, and I'm okay with that for now.
 ## Assumptions
 
 - Every event is on one campus, so all event times are Indian time.
