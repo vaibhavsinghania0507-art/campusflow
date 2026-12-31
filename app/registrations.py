@@ -47,6 +47,27 @@ def register(event_id: int, user: User = Depends(get_current_user), db: Session 
     if count_registered(db, event_id) >= event.capacity:
         raise HTTPException(status_code=409, detail="This event is full")
 
+    clash = db.scalar(
+        select(Event)
+        .join(Registration, Registration.event_id == Event.id)
+        .where(
+            Registration.user_id == user_id,
+            Registration.status == "registered",
+            Event.status == "published",
+            # CONDITION 1: the other event starts before this one ends
+            Event.starts_at < event.ends_at,
+            # CONDITION 2: the other event ends after this one starts
+            Event.ends_at > event.starts_at,
+        )
+    )
+    # If clash is not None, raise a 409 and name the clashing event
+    if clash is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"You are already registered for {clash.title}, which overlaps with this event",
+        )
+    
+
     if old is not None:  # they cancelled before and are coming back
         old.status = "registered"
         old.registered_at = now()

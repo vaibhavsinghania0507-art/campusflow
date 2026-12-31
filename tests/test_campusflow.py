@@ -200,3 +200,16 @@ def test_participant_list_and_csv(client):
     assert [person["name"] for person in people] == ["harshil", "=1+1"]
     assert client.get(f"/events/{event_id}/participants", headers=harshil).status_code == 403
     assert "'=1+1,trick@example.com" in client.get(f"/events/{event_id}/participants.csv", headers=aiden).text
+
+
+
+def test_clashing_events(client):
+    aiden, harshil = join(client, "aiden", organizer=True), join(client, "harshil")
+    first = make_event(client, aiden, title="Intro to Git")
+    second = make_event(client, aiden, title="Robotics night")
+    other_day = make_event(client, aiden, days=8)
+    assert client.post(f"/events/{first}/register", headers=harshil).status_code == 201
+    answer = client.post(f"/events/{second}/register", headers=harshil)
+    assert answer.status_code == 409
+    assert "Intro to Git" in answer.json()["detail"]
+    assert client.post(f"/events/{other_day}/register", headers=harshil).status_code == 201
